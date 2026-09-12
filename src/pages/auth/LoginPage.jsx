@@ -69,9 +69,6 @@ export default function LoginPage() {
           Create one
         </Link>
       </p>
-      <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700 text-xs text-center text-slate-400">
-        Admin seed: admin@filenest.local / Admin@12345
-      </div>
     </AuthLayout>
   );
 }
