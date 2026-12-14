@@ -18,6 +18,11 @@ const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(root, 'upload
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const app = express();
+app.set('trust proxy', 1);
+
+// Other middlewares
+app.use(express.json());
+
 const PORT = Number(process.env.PORT || 3001);
 const JWT_SECRET = process.env.JWT_SECRET || 'FileNest-Local-Development-Secret-2026-Change-This-For-Production-9f7c2a1b';
 if (!process.env.JWT_SECRET) console.warn('[FileNest] JWT_SECRET missing; using the local development secret. Set JWT_SECRET in .env for production.');
