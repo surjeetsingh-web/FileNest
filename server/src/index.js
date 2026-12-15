@@ -174,49 +174,49 @@ app.patch('/api/files/:id/share', requireAuth, async (req, res, next) => {
     await file.save();
     res.json({ file: fileDTO(file) });
   } catch (e) { next(e); }
+  });
 
-// Rename File API
-app.patch('/api/files/:id/rename', requireAuth, async (req, res, next) => {
-  try {
-    const name = String(req.body?.name || '').trim();
+  // Rename File API
+  app.patch('/api/files/:id/rename', requireAuth, async (req, res, next) => {
+    try {
+      const name = String(req.body?.name || '').trim();
 
-    if (!name) {
-      return res.status(400).json({
-        message: 'File name is required'
+      if (!name) {
+        return res.status(400).json({
+          message: 'File name is required'
+        });
+      }
+
+      if (name.length > 255) {
+        return res.status(400).json({
+          message: 'File name is too long'
+        });
+      }
+
+      const file = await File.findOne({
+        _id: req.params.id,
+        ownerId: req.auth.sub
       });
-    }
 
-    if (name.length > 255) {
-      return res.status(400).json({
-        message: 'File name is too long'
+      if (!file) {
+        return res.status(404).json({
+          message: 'File not found'
+        });
+      }
+
+      file.name = name;
+      await file.save();
+
+      res.json({
+        message: 'File renamed successfully',
+        file: fileDTO(file)
       });
+
+    } catch (e) {
+      next(e);
     }
+  });
 
-    const file = await File.findOne({
-      _id: req.params.id,
-      ownerId: req.auth.sub
-    });
-
-    if (!file) {
-      return res.status(404).json({
-        message: 'File not found'
-      });
-    }
-
-    file.name = name;
-    await file.save();
-
-    res.json({
-      message: 'File renamed successfully',
-      file: fileDTO(file)
-    });
-
-  } catch (e) {
-    next(e);
-  }
-});
-
-});
 
 app.get('/api/files/shared/:id', async (req, res, next) => {
   try {
